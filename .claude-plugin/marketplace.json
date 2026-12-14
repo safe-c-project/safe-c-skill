@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "safe-c-project",
+  "description": "Write and port C and C++ that the Safe C compiler checks for memory safety.",
+  "owner": { "name": "Safe C project", "url": "https://github.com/safe-c-project" },
+  "plugins": [
+    {
+      "name": "safe-c",
+      "description": "Compile with safecc / safec++, read the errors, apply the safe rewrite. For C and C++.",
+      "source": "./",
+      "category": "development"
+    }
+  ]
+}

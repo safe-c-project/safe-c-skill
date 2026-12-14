@@ -1,0 +1,9 @@
+{
+  "name": "safe-c",
+  "version": "0.1.0",
+  "description": "Write and port C and C++ that the Safe C compiler checks for memory safety.",
+  "author": { "name": "Safe C project", "url": "https://github.com/safe-c-project" },
+  "homepage": "https://safe-c-project.github.io",
+  "repository": "https://github.com/safe-c-project/safe-c-skill",
+  "license": "Apache-2.0 WITH LLVM-exception"
+}
