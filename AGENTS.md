@@ -10,6 +10,21 @@ Safe C is C with a few annotations that say who owns memory and how big a buffer
 out of bounds access. Every annotation comes from one header, `safec.h`, and turns into nothing (or plain
 GNU C) under GCC or a stock Clang, so the file still builds anywhere.
 
+### First: ask what the user wants
+
+Before touching code, ask one question with these options:
+
+| Option | What you do | Changes code? |
+|---|---|---|
+| **Assess** (default) | run `-fsyntax-only` on every file; report errors per file and per rule, the most common fixes, and an effort estimate | no |
+| **Pilot** | port one file or module the user names, end to end, tests passing | that part only |
+| **Port all** | the whole project, one file at a time, tests after each file | yes |
+| **New code only** | make new or changed files build with `-fsafe-c`, leave the rest | build files only |
+
+For Pilot or Port all, also ask: the command that runs the tests; whether public headers may change; and whether speed
+matters (if yes, benchmark against the original before calling it done).
+If the user gives no answer, do **Assess** and stop with the report.
+
 ### Setup
 
 1. Check for the compiler: `safecc --version`. If it is missing:
@@ -100,6 +115,21 @@ with `-fsafe-cxx` has no use after free, no dangling reference or view, no itera
 container changed, no use after move, no data race, and every index is bounds checked. The file stays
 ordinary C++ that any compiler builds.
 
+### First: ask what the user wants
+
+Before touching code, ask one question with these options:
+
+| Option | What you do | Changes code? |
+|---|---|---|
+| **Assess** (default) | run `-fsyntax-only` on every file; report errors per file and per rule, the most common fixes, and an effort estimate | no |
+| **Pilot** | port one file or module the user names, end to end, tests passing | that part only |
+| **Port all** | the whole project, one file at a time, tests after each file | yes |
+| **New code only** | make new or changed files build with `-fsafe-cxx`, leave the rest | build files only |
+
+For Pilot or Port all, also ask: the command that runs the tests; whether public headers may change; and whether speed
+matters (if yes, benchmark against the original before calling it done, see "Keep it fast").
+If the user gives no answer, do **Assess** and stop with the report.
+
 ### Setup
 
 1. Check for the compiler: `safec++ --version`. If it is missing:
@@ -126,14 +156,17 @@ ordinary C++ that any compiler builds.
 | a C array or `new T[n]` | `std::array<T, N>` or `std::vector<T>` |
 | `new` / `delete` | `std::make_unique`, or a container |
 | a reference or iterator used after the container changed | take it after the change, or keep an index instead |
-| a struct field holding a reference, pointer or view | store an owning type (`std::string`, `std::vector`) or an index |
+| a struct field holding a reference, pointer or view | keep the borrow: `[[clang::lifetime_params(src)]]` on the struct, `[[clang::lifetime(src)]]` on the field, and a constructor taking what it borrows; or store an owning type (`std::string`, `std::vector`) or an index |
 | objects pointing at each other (`Node *parent`) | an index into a vector (`uint32_t parent`) |
 | an argument that overlaps a mutable reference argument | pass the object once, or copy what the call needs first |
 | use after `std::move` | assign the variable a new value before using it again |
 | `std::cout` / `std::cerr` | `std::println`, `std::printf` or `std::puts` |
 | changing an object shared through `std::shared_ptr` | `std::shared_ptr<const T>`, or one owner (`std::unique_ptr`) |
 | capturing a non-const object by reference | capture it as const, or pass it as a parameter |
-| a struct that holds two views into different objects | `[[clang::lifetime_params(a, b)]]` on the struct, `[[clang::lifetime(a)]]` on each field |
+| a struct that holds two views into different objects | the same, with one name per source: `[[clang::lifetime_params(a, b)]]`, `[[clang::lifetime(a)]]` on each field |
+| a function passed to a library algorithm (a comparator, a predicate) takes writable references or views | make its parameters read-only: `const T &`, `std::span<const T>`; the algorithm may pass it the same element twice |
+
+Prefer `[[clang::lifetime_params]]` over `[[gsl::Pointer]]` for your own classes: it tracks each field and lets code read the fields.
 
 The full list of rules: https://github.com/safe-c-project/safe-c/blob/main/safe-c-docs/safe-cxx-rules.md
 

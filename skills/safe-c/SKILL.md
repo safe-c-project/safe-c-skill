@@ -10,6 +10,21 @@ Safe C is C with a few annotations that say who owns memory and how big a buffer
 out of bounds access. Every annotation comes from one header, `safec.h`, and turns into nothing (or plain
 GNU C) under GCC or a stock Clang, so the file still builds anywhere.
 
+## First: ask what the user wants
+
+Before touching code, ask one question with these options:
+
+| Option | What you do | Changes code? |
+|---|---|---|
+| **Assess** (default) | run `-fsyntax-only` on every file; report errors per file and per rule, the most common fixes, and an effort estimate | no |
+| **Pilot** | port one file or module the user names, end to end, tests passing | that part only |
+| **Port all** | the whole project, one file at a time, tests after each file | yes |
+| **New code only** | make new or changed files build with `-fsafe-c`, leave the rest | build files only |
+
+For Pilot or Port all, also ask: the command that runs the tests; whether public headers may change; and whether speed
+matters (if yes, benchmark against the original before calling it done).
+If the user gives no answer, do **Assess** and stop with the report.
+
 ## Setup
 
 1. Check for the compiler: `safecc --version`. If it is missing:
