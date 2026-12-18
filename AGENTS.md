@@ -10,7 +10,7 @@ Safe C is C with a few annotations that say who owns memory and how big a buffer
 out of bounds access. Every annotation comes from one header, `safec.h`, and turns into nothing (or plain
 GNU C) under GCC or a stock Clang, so the file still builds anywhere.
 
-### First: ask what the user wants
+### Before you start: ask the user
 
 Before touching code, ask one question with these options:
 
@@ -21,8 +21,8 @@ Before touching code, ask one question with these options:
 | **Port all** | the whole project, one file at a time, tests after each file | yes |
 | **New code only** | make new or changed files build with `-fsafe-c`, leave the rest | build files only |
 
-For Pilot or Port all, also ask: the command that runs the tests; whether public headers may change; and whether speed
-matters (if yes, benchmark against the original before calling it done).
+For Pilot or Port all, also ask for the test command, if public headers may change, and if speed matters (if it
+does, benchmark against the original before calling it done).
 If the user gives no answer, do **Assess** and stop with the report.
 
 ### Setup
@@ -115,7 +115,7 @@ with `-fsafe-cxx` has no use after free, no dangling reference or view, no itera
 container changed, no use after move, no data race, and every index is bounds checked. The file stays
 ordinary C++ that any compiler builds.
 
-### First: ask what the user wants
+### Before you start: ask the user
 
 Before touching code, ask one question with these options:
 
@@ -126,8 +126,8 @@ Before touching code, ask one question with these options:
 | **Port all** | the whole project, one file at a time, tests after each file | yes |
 | **New code only** | make new or changed files build with `-fsafe-cxx`, leave the rest | build files only |
 
-For Pilot or Port all, also ask: the command that runs the tests; whether public headers may change; and whether speed
-matters (if yes, benchmark against the original before calling it done, see "Keep it fast").
+For Pilot or Port all, also ask for the test command, if public headers may change, and if speed matters (if it
+does, benchmark against the original before calling it done, see "Keep it fast").
 If the user gives no answer, do **Assess** and stop with the report.
 
 ### Setup

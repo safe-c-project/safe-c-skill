@@ -38,12 +38,20 @@ install it if it is missing.
 | `safe-c` | C | adds annotations (`_Owned`, `__counted_by`, `_Nullable`), swaps refused libc calls, until `safecc -fsyntax-only` passes |
 | `safe-cxx` | C++ | rewrites into the checked subset (`std::span`, an index, `std::vector` instead of `new[]`), until `safec++ -fsyntax-only` passes |
 
-Both tell the agent not to silence errors with `__unsafe` or by changing flags, and to stop and report when no
+Before changing any code, the agent asks what you want:
+
+- **Assess** (the default): error counts per file and per rule, the common fixes, and an effort estimate. No code changes.
+- **Pilot**: port one file or module you name, with its tests passing.
+- **Port all**: the whole project, one file at a time, tests after each.
+- **New code only**: new and changed files build with the check on; the rest stays as it is.
+
+Both skills tell the agent not to silence errors with `__unsafe` or by changing flags, and to stop and report when no
 safe rewrite exists.
 
 ## Try it
 
-Ask your agent: "Make `src/parser.cpp` compile with safec++." or "Port `buffer.c` to Safe C."
+Ask your agent: "How much work is it to port this project to Safe C?", "Make `src/parser.cpp` compile with safec++."
+or "Port `buffer.c` to Safe C."
 
 ## License
 
