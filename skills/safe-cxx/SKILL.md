@@ -75,6 +75,22 @@ The full list of rules: https://github.com/safe-c-project/safe-c/blob/main/safe-
 
 More: https://github.com/safe-c-project/safe-c/blob/main/safe-c-docs/adoption-cxx.md
 
+## Keep it fast
+
+A port that compiles can still be slower than the original, from rewrites that copy or rescan data. Benchmark
+the port against the original before calling it done, and check the output is byte-identical. The usual
+slowdowns, and the safe way to avoid each:
+
+| Slowdown | Safe fix |
+|---|---|
+| copying text into an owned `std::string` so a struct can keep it | keep the source text alive in one owner and store `(offset, length)` spans into it |
+| a `memcpy` word load replaced by `memchr` or a byte loop | build the word from indexed bytes: `w \|= uint64_t(uint8_t(s[i + k])) << (8 * k)` for `k` in 0..7; clang turns it into one 8-byte load and one bounds check |
+| a `find` from the cursor inside a loop over the same string | scan once, or keep where the last search stopped, so it isn't quadratic |
+| a `std::pmr` arena dropped for one allocation per node | reuse containers (`clear()` keeps capacity) and `reserve` up front |
+
+Example: a Markdown parser's port was 1.5x slower than the original. The first three fixes brought it to 1.03x,
+with no `__unsafe`.
+
 ## Rules for the agent
 
 - Never silence an error with `__unsafe` to make a file compile. Use it only for code that can't be
