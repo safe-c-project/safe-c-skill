@@ -23,6 +23,9 @@ Before touching code, ask one question with these options:
 
 For Pilot or Port all, also ask for the test command, if public headers may change, and if speed matters (if it
 does, benchmark against the original before calling it done).
+If speed matters, also ask whether run-time bounds checks are acceptable. Keep them (the default) unless a benchmark
+shows they cost too much; then put only the hot functions under `__bounds_proven` (bounds proven at compile time, no
+run-time checks) and add the checks it asks for. Do this last, as a small change, not while porting.
 If the user gives no answer, do **Assess** and stop with the report.
 
 ### Setup
